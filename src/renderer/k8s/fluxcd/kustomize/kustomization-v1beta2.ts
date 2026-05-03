@@ -20,8 +20,10 @@ export interface Decryption {
   secretRef: LocalObjectReference;
 }
 
+// Internal-fork hardening (freelensapp/freelens#1594): see kustomization-v1.ts.
 export interface KubeConfig {
-  secretRef: LocalObjectReference;
+  secretRef?: LocalObjectReference;
+  configMapRef?: LocalObjectReference;
 }
 
 export interface SubstituteReference {

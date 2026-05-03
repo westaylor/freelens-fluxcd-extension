@@ -8,6 +8,7 @@ import { Kustomization, type KustomizationStore } from "../../../k8s/fluxcd/kust
 import { NamespacedObjectKindReference } from "../../../k8s/fluxcd/types";
 import { getRefUrl } from "../../../k8s/fluxcd/utils";
 import { createEnumFromKeys, defaultYamlDumpOptions, getHeight, getMaybeDetailsUrl } from "../../../utils";
+import { LinkToConfigMap } from "../../link-to-config-map";
 import { LinkToNamespace } from "../../link-to-namespace";
 import { LinkToObject } from "../../link-to-object";
 import { LinkToSecret } from "../../link-to-secret";
@@ -133,9 +134,19 @@ export const KustomizationDetails: React.FC<Renderer.Component.KubeObjectDetails
           <DrawerItem name="Service Account" hidden={!object.spec.serviceAccountName}>
             <LinkToServiceAccount name={object.spec.serviceAccountName} namespace={namespace} />
           </DrawerItem>
-          <DrawerItem name="Kube Config" hidden={!object.spec.kubeConfig?.secretRef.name}>
-            <LinkToSecret name={object.spec.kubeConfig?.secretRef.name} namespace={namespace} />
-          </DrawerItem>
+          {/* Internal-fork hardening: see kustomization-details-v1.tsx
+              for the same fix; kubeConfig may be a configMapRef rather
+              than a secretRef. */}
+          {(() => {
+            const secretName = object.spec.kubeConfig?.secretRef?.name;
+            const configMapName = object.spec.kubeConfig?.configMapRef?.name;
+            return (
+              <DrawerItem name="Kube Config" hidden={!secretName && !configMapName}>
+                {secretName && <LinkToSecret name={secretName} namespace={namespace} />}
+                {configMapName && <LinkToConfigMap name={configMapName} namespace={namespace} />}
+              </DrawerItem>
+            );
+          })()}
           <DrawerItem name="Last Applied Revision">{object.status?.lastAppliedRevision}</DrawerItem>
 
           {object.spec.dependsOn && (

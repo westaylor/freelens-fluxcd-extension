@@ -20,8 +20,14 @@ export interface Decryption {
   secretRef: LocalObjectReference;
 }
 
+// Internal-fork hardening (freelensapp/freelens#1594):
+// Upstream typed only `secretRef`; the actual Flux Kustomization API
+// also accepts `configMapRef` (and the field is optional on both
+// branches). Make the shape match observed real cluster data so the
+// details view doesn't crash on configMapRef-style configs.
 export interface KubeConfig {
-  secretRef: LocalObjectReference;
+  secretRef?: LocalObjectReference;
+  configMapRef?: LocalObjectReference;
 }
 
 export interface SubstituteReference {
